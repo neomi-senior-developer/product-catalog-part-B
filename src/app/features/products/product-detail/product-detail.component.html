@@ -1,0 +1,73 @@
+<section class="product-detail">
+  <div class="product-detail__actions">
+    <a pButton routerLink="/products">Back to list</a>
+  </div>
+
+  @if (loading()) {
+    <div
+      class="product-detail__skeleton"
+      role="status"
+      aria-live="polite"
+      aria-label="Loading product details"
+    >
+      <p-skeleton height="2rem" width="18rem" />
+      <p-skeleton height="10rem" />
+    </div>
+  } @else if (error(); as appError) {
+    <p-message severity="error" styleClass="product-detail__message">
+      {{
+        appError.kind === 'invalid-id' || appError.kind === 'not-found'
+          ? 'Product not found'
+          : appError.message
+      }}
+    </p-message>
+  } @else if (product(); as item) {
+    <p-card [header]="item.ProductName">
+      <dl class="product-detail__fields">
+        <dt>Category</dt>
+        <dd>{{ item.Category?.CategoryName ?? '—' }}</dd>
+
+        <dt>Price</dt>
+        <dd>{{ item.UnitPrice | currency: 'USD' }}</dd>
+
+        <dt>Stock</dt>
+        <dd>{{ item.UnitsInStock }}</dd>
+
+        <dt>Quantity Per Unit</dt>
+        <dd>{{ item.QuantityPerUnit }}</dd>
+      </dl>
+
+      <app-discontinued-tag [discontinued]="item.Discontinued" />
+    </p-card>
+
+    <h2 class="product-detail__history-heading">Order History</h2>
+
+    <p-table [value]="item.Order_Details" dataKey="OrderID">
+      <ng-template #header>
+        <tr>
+          <th scope="col">Order ID</th>
+          <th scope="col">Unit Price</th>
+          <th scope="col">Quantity</th>
+          <th scope="col">Discount</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-orderDetail>
+        <tr>
+          <td>{{ orderDetail.OrderID }}</td>
+          <td>{{ orderDetail.UnitPrice | currency: 'USD' }}</td>
+          <td>{{ orderDetail.Quantity }}</td>
+          <td>{{ orderDetail.Discount | percent }}</td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="4" class="product-detail__empty">
+            No orders recorded for this product.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</section>

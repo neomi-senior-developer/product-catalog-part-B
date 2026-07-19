@@ -1,0 +1,17 @@
+.data-table {
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__select-cell {
+    width: 3rem;
+  }
+
+  &__empty {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--p-text-muted-color);
+  }
+}

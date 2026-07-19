@@ -1,0 +1,36 @@
+.product-list {
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  &__search {
+    min-width: 16rem;
+    flex: 1 1 16rem;
+  }
+
+  &__category {
+    min-width: 14rem;
+  }
+
+  &__summary {
+    margin-left: auto;
+    color: var(--p-text-muted-color);
+    font-size: 0.9rem;
+  }
+
+  &__skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  &__empty {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--p-text-muted-color);
+  }
+}

@@ -1,0 +1,89 @@
+<section class="product-list">
+  <div class="product-list__toolbar">
+    <input
+      pInputText
+      type="text"
+      class="product-list__search"
+      placeholder="Search by product name"
+      aria-label="Search by product name"
+      [formControl]="searchControl"
+    />
+
+    <p-select
+      class="product-list__category"
+      ariaLabel="Filter by category"
+      placeholder="All Categories"
+      optionLabel="label"
+      optionValue="value"
+      [options]="categoryOptions()"
+      [ngModel]="store.selectedCategoryId()"
+      (onChange)="onCategoryChange($event.value)"
+    />
+
+    @if (!store.loading()) {
+      <span class="product-list__summary">
+        Showing {{ store.resultsSummary().shown }} of
+        {{ store.resultsSummary().total }} products
+      </span>
+    }
+  </div>
+
+  @if (store.loading()) {
+    <div class="product-list__skeleton" role="status" aria-live="polite" aria-label="Loading products">
+      @for (row of skeletonRows; track $index) {
+        <p-skeleton height="2.5rem" />
+      }
+    </div>
+  } @else {
+    <p-table
+      [value]="store.filteredProducts()"
+      dataKey="ProductID"
+      [paginator]="true"
+      [rows]="pageSize"
+      [customSort]="true"
+      [sortField]="store.sortField()"
+      [sortOrder]="store.sortOrder()"
+      (onSort)="onSort($event)"
+    >
+      <ng-template #header>
+        <tr>
+          <th scope="col" pSortableColumn="ProductName">
+            Product Name
+            <p-sortIcon field="ProductName" />
+          </th>
+          <th scope="col">Category</th>
+          <th scope="col" pSortableColumn="UnitPrice">
+            Price
+            <p-sortIcon field="UnitPrice" />
+          </th>
+          <th scope="col" pSortableColumn="UnitsInStock">
+            Stock
+            <p-sortIcon field="UnitsInStock" />
+          </th>
+          <th scope="col"></th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-product>
+        <tr>
+          <td>
+            {{ product.ProductName }}
+            <app-discontinued-tag [discontinued]="product.Discontinued" />
+          </td>
+          <td>{{ categoryName(product.CategoryID) }}</td>
+          <td>{{ product.UnitPrice | currency: 'USD' }}</td>
+          <td>{{ product.UnitsInStock }}</td>
+          <td>
+            <a pButton [routerLink]="['/products', product.ProductID]">Details</a>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5" class="product-list__empty">No products match your filters.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</section>

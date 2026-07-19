@@ -1,0 +1,58 @@
+<section class="product-list">
+  <div class="product-list__toolbar">
+    <input
+      pInputText
+      type="text"
+      class="product-list__search"
+      placeholder="Search by product name"
+      aria-label="Search by product name"
+      [formControl]="searchControl"
+    />
+
+    <p-select
+      class="product-list__category"
+      ariaLabel="Filter by category"
+      placeholder="All Categories"
+      optionLabel="label"
+      optionValue="value"
+      [options]="categoryOptions()"
+      [ngModel]="store.selectedCategoryId()"
+      (onChange)="onCategoryChange($event.value)"
+    />
+
+    @if (!store.loading()) {
+      <span class="product-list__summary">
+        Showing {{ store.resultsSummary().shown }} of
+        {{ store.resultsSummary().total }} products
+      </span>
+    }
+  </div>
+
+  <app-data-table
+    [columns]="columns"
+    [data]="tableData"
+    [loading]="store.loading()"
+    [paginator]="true"
+    [rows]="pageSize"
+    emptyText="No products match your filters."
+    (sortChange)="onSort($event)"
+    (clickRow)="onRowClick($event)"
+  >
+    <ng-template appCellTemplate="ProductName" let-row>
+      {{ row.ProductName }}
+      <app-discontinued-tag [discontinued]="row.Discontinued" />
+    </ng-template>
+
+    <ng-template appCellTemplate="CategoryID" let-row>
+      {{ categoryName(row.CategoryID) }}
+    </ng-template>
+
+    <ng-template appCellTemplate="UnitPrice" let-row>
+      ₪{{ row.UnitPrice }}
+    </ng-template>
+
+    <ng-template appCellTemplate="ProductID" let-row>
+      <a pButton [routerLink]="['/products', row.ProductID]" (click)="$event.stopPropagation()">Details</a>
+    </ng-template>
+  </app-data-table>
+</section>
